@@ -1,6 +1,7 @@
-from sqlalchemy import Column, String, Boolean, DateTime, ForeignKey, text
-from sqlalchemy.dialects.postgresql import UUID
 import uuid
+from sqlalchemy import Column, String, Integer, DateTime, ForeignKey
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.sql import func
 from database import Base
 
 
@@ -11,15 +12,23 @@ class User(Base):
     name = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False)
     password_hash = Column(String, nullable=False)
-    created_at = Column(DateTime, server_default=text("now()"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
-class Todo(Base):
-    __tablename__ = "todos"
+class Event(Base):
+    __tablename__ = "events"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     title = Column(String, nullable=False)
-    description = Column(String, nullable=True)
-    completed = Column(Boolean, default=False)
-    created_at = Column(DateTime, server_default=text("now()"))
+    description = Column(String)
+    capacity = Column(Integer, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class Registration(Base):
+    __tablename__ = "registrations"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"))
+    event_id = Column(UUID(as_uuid=True), ForeignKey("events.id"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
